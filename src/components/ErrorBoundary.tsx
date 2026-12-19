@@ -1,43 +1,20 @@
-import * as React from "react";
-
-interface Props {
-  children: React.ReactNode;
-  fallback?: React.ReactNode;
-}
-
-interface State {
-  hasError: boolean;
-}
-
-export default class ErrorBoundary extends React.Component<Props, State> {
-  constructor(props: Props) {
-    super(props);
-    this.state = { hasError: false };
+import { Component, type ReactNode } from "react";
+export default class ErrorBoundary extends Component<{ children: ReactNode }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
   }
-
-  static getDerivedStateFromError(): State {
-    return { hasError: true };
-  }
-
   render() {
-    if (this.state.hasError) {
+    if (this.state.failed)
       return (
-        this.props.fallback || (
-          <div className="min-h-screen flex items-center justify-center">
-            <div className="text-center">
-              <h1 className="text-2xl font-bold">Something went wrong</h1>
-              <button
-                onClick={() => window.location.reload()}
-                className="mt-4 px-4 py-2 bg-primary text-primary-foreground rounded-md"
-              >
-                Reload Page
-              </button>
-            </div>
-          </div>
-        )
+        <main className="empty">
+          <h1>暂时无法显示这一页</h1>
+          <p>重新打开会丢弃未保存的内容，不会删除画册中的作品。</p>
+          <button className="primary" onClick={() => window.location.reload()}>
+            重新打开
+          </button>
+        </main>
       );
-    }
     return this.props.children;
   }
 }
-
