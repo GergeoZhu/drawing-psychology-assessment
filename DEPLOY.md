@@ -1,59 +1,26 @@
-# 绘画心理测试工具 - GitHub 部署指南
+# 部署拾画
 
-本指南将帮助您将“绘画心理测试工具”部署到 GitHub Pages，实现在线访问。
+## 静态站点
 
-## 准备工作
+GitHub 仓库 Settings → Pages → Source 选择 GitHub Actions。唯一的发布工作流在拉取请求中执行静态检查、单元测试、生产构建、离线打包和浏览器回归。仅 main 的推送或在 main 手动触发且验证成功才会发布。也可将本地构建后的 dist 目录部署到静态主机。站点使用相对路径。
 
-1.  下载本指南附带的 `drawing-psychology-assessment.zip` 源码包。
-2.  解压源码包到您的电脑上。
-3.  确保您拥有一个 GitHub 账号。
+更新前请提醒用户备份需要保留的旧画作。新版本首次运行会清除旧版模拟测评和临时图片。新的本机画册独立保存。回退应用时可从先前提交重新构建，无法由此恢复已清除的本机数据。
 
-## 步骤一：创建 GitHub 仓库
+## 可选的同源物件检测接口
 
-1.  登录 GitHub。
-2.  点击右上角的 `+` 号，选择 **New repository**。
-3.  在 **Repository name** 中输入 `drawing-psychology-assessment`（或其他您喜欢的名字）。
-4.  确保选择 **Public**（免费版 GitHub Pages 需要公开仓库）。
-5.  点击 **Create repository**。
+默认关闭。GitHub Pages 仅承载静态页面。本仓库不附带视觉模型或推理服务器。要开启该选项，需要具备同源 HTTPS 服务和真实的物件检测实现。将以下两个公开值写入本机 .env.local 或在构建环境注入，再构建站点。不要在 VITE_ 变量中放入密钥。
 
-## 步骤二：推送代码
+| 构建变量 | 用途 |
+| --- | --- |
+| VITE_VISION_RECIPIENT | 实际接收画面的服务名称 |
+| VITE_VISION_RETENTION | 实际留存、使用与删除规则 |
 
-在解压后的项目文件夹中，打开终端（Terminal 或 Git Bash），执行以下命令：
+两项均非空时才展示联网按钮。每次发送需要用户主动点击并同意。前端仅向相对路径 `POST ./api/regions` 发送 JSON，唯一字段 `image` 为白底重编码后的 JPEG Data URL。不发送标记、标题或文字。配置服务端时应限制请求体和解码尺寸，验证来源、控制请求频率、禁用正文日志并遵循已披露的留存规则。使用独立域名可避免与其他同源应用共享浏览器存储。
 
-```bash
-# 初始化 git 仓库
-git init
+服务端返回如下结构。下例仅说明格式。
 
-# 添加所有文件
-git add .
-
-# 提交代码
-git commit -m "Initial commit"
-
-# 关联远程仓库（将 <您的GitHub用户名> 替换为您的实际用户名）
-git remote add origin https://github.com/<您的GitHub用户名>/drawing-psychology-assessment.git
-
-# 推送代码到主分支
-git branch -M main
-git push -u origin main
+```json
+{"points":[{"label":"树","x":0.73,"y":0.41,"confidence":0.92}]}
 ```
 
-## 步骤三：开启 GitHub Pages
-
-1.  代码推送成功后，回到 GitHub 仓库页面。
-2.  点击上方的 **Settings**（设置）标签。
-3.  在左侧菜单栏中找到 **Pages**。
-4.  在 **Build and deployment** 部分：
-    *   **Source**: 选择 `GitHub Actions`。
-5.  配置完成后，点击页面顶部的 **Actions** 标签，您应该能看到一个名为 "Deploy to GitHub Pages" 的工作流正在运行。
-6.  等待约 1-2 分钟，当工作流显示绿色对勾（Success）时，部署完成。
-7.  回到 **Settings -> Pages** 页面，顶部会显示您的网站访问链接，例如：`https://username.github.io/drawing-psychology-assessment/`。
-
-## 常见问题
-
-*   **页面一片空白？**
-    *   请检查 GitHub Pages 设置中是否选择了 `GitHub Actions` 作为 Source。
-    *   如果是手动选择 `Deploy from a branch`，请确保选择 `gh-pages` 分支（如果 Actions 自动创建了该分支）。但在本项目配置中，推荐使用 `GitHub Actions` 源，因为它会自动构建最新代码。
-
-*   **如何更新网站？**
-    *   只需在本地修改代码，然后再次执行 `git add .`, `git commit`, `git push`，GitHub 会自动触发新的部署。
+坐标原点为左上角，x 和 y 为相对宽高的比例，置信度取值 0 至 1。标签白名单见 [vision.ts](src/lib/vision.ts)。Zod 严格校验至多 24 项，界面最多展示 8 条置信度达到 0.65 的建议。此阈值为界面过滤参数，不代表经过验证的识别准确率。超时、格式异常、无匹配时可继续手动标注。联网服务无法覆盖本人输入，未确认的建议不会进入手记。离线版强制关闭此功能。

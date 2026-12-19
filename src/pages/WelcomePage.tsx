@@ -1,108 +1,198 @@
-import { Link } from "wouter";
-import { Button } from "@/components/ui/button";
-import { ArrowRight, Sparkles, Heart, ShieldCheck, PenTool } from "lucide-react";
+import {
+  ArrowUpRight,
+  ArrowRight,
+  Upload,
+  Clock3,
+  Leaf,
+  ShieldCheck,
+} from "lucide-react";
+import hero from "../assets/countryside.webp";
+import { themes } from "../lib/journal";
 
-export default function WelcomePage() {
-  return (
-    <div className="flex flex-col items-center justify-center min-h-[80vh] gap-12 animate-in fade-in duration-700">
-      {/* Hero Section */}
-      <div className="text-center space-y-6 max-w-3xl">
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary font-medium text-sm mb-4 animate-in slide-in-from-bottom-4 duration-1000 delay-300 fill-mode-backwards">
-          <Sparkles className="w-4 h-4" />
-          <span>探索内心世界的科学之旅</span>
-        </div>
-        
-        <h1 className="text-4xl md:text-6xl font-display font-bold text-foreground leading-tight tracking-tight">
-          通过绘画<br className="hidden md:block" />
-          <span className="text-primary relative inline-block">
-            了解真实的自己
-            <svg className="absolute -bottom-2 left-0 w-full h-3 text-accent/50 -z-10" viewBox="0 0 100 10" preserveAspectRatio="none">
-              <path d="M0 5 Q 50 10 100 5" stroke="currentColor" strokeWidth="8" fill="none" />
-            </svg>
-          </span>
-        </h1>
-        
-        <p className="text-xl text-muted-foreground md:max-w-2xl mx-auto leading-relaxed">
-          基于著名的<strong>房树人(HTP)</strong>心理投射测验。
-          <br className="hidden md:block" />
-          仅需10分钟，在一张纸上画出房子、树和人，AI将为你解读潜意识的心理密码。
-        </p>
-
-        <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
-          <Link href="/guide">
-            <Button size="lg" className="rounded-full text-lg px-8 py-6 h-auto shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 bg-primary hover:bg-primary/90">
-              开始探索旅程
-              <ArrowRight className="w-5 h-5 ml-2" />
-            </Button>
-          </Link>
-        </div>
-      </div>
-
-      {/* Feature Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-5xl px-4">
-        {[
-          {
-            icon: <PenTool className="w-8 h-8 text-secondary-foreground" />,
-            title: "简单有趣",
-            desc: "不需要绘画技巧，怎么想就怎么画，随心所欲表达。",
-            color: "bg-secondary"
-          },
-          {
-            icon: <ShieldCheck className="w-8 h-8 text-primary" />,
-            title: "科学依据",
-            desc: "基于经典心理学投射理论与39个核心绘画特征分析。",
-            color: "bg-primary/10"
-          },
-          {
-            icon: <Heart className="w-8 h-8 text-accent-foreground" />,
-            title: "深度治愈",
-            desc: "获得专属心理画像，发现潜在优势与成长建议。",
-            color: "bg-accent/20"
-          }
-        ].map((feature, i) => (
-          <div key={i} className={`p-6 rounded-3xl ${feature.color} border border-transparent hover:border-border/50 transition-all duration-300 hover:scale-[1.02] flex flex-col items-center text-center gap-4`}>
-            <div className="p-3 bg-white/50 rounded-2xl shadow-sm">
-              {feature.icon}
-            </div>
-            <h3 className="text-xl font-bold">{feature.title}</h3>
-            <p className="text-muted-foreground">{feature.desc}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* Disclaimer */}
-      <div className="w-full max-w-3xl mx-auto bg-card rounded-2xl p-6 border border-border shadow-sm">
-        <div className="flex gap-4 items-start">
-          <div className="bg-destructive/10 p-2 rounded-lg shrink-0 text-destructive mt-1">
-            <InfoIcon className="w-5 h-5" />
-          </div>
-          <div className="space-y-2 text-sm text-muted-foreground text-left">
-            <p className="font-bold text-foreground">⚠️ 参与前请知悉：</p>
-            <p>本测试工具仅供心理探索和自我认知参考，<strong>不构成任何医学诊断或心理治疗建议</strong>。如您正遭遇严重的心理困扰，请直接寻求专业医生或心理咨询师的帮助。</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function InfoIcon(props: any) {
+function Miniature({ index }: { index: number }) {
+  const drawings = [
+    <g>
+      <path
+        fill="#9abb79"
+        stroke="none"
+        d="M1 68Q22 50 53 60T103 65 Q60 80 1 68"
+      />
+      <path
+        fill="#9dbd75"
+        d="M74 53C46 51 63 32 63 31C60 12 83 5 87 22Q107 27 92 44Q94 53 74 53Z"
+      />
+      <path d="M77 65L76 30M76 44L67 35M77 39L87 29" />
+      <path fill="#ffefd2" d="M14 63V40L31 24L50 40V63Z" />
+      <path fill="#e68b62" d="M6 43L30 20L55 42H49L30 27L13 44Z" />
+      <path fill="#ad825a" d="M21 63V48H31V63" />
+      <path fill="#9dc9cb" d="M36 47H44V55H36Z" />
+    </g>,
+    <g>
+      <circle cx="75" cy="20" r="12" fill="#f6bb56" stroke="none" />
+      <path
+        fill="#99cfcf"
+        stroke="none"
+        d="M4 53Q26 48 45 55T100 54L83 67Q50 74 11 65Z"
+      />
+      <path fill="#f2c975" d="M14 56Q48 35 80 56Q60 66 14 56Z" />
+      <path strokeWidth="4" stroke="#9b6e42" d="M47 50Q46 32 35 21" />
+      <path
+        fill="#6da889"
+        d="M35 21Q14 15 8 36L32 23Q18 28 27 43L36 24L52 37Q57 27 40 21L63 21Q55 7 38 18Q25 2 17 13Z"
+      />
+      <path stroke="#437880" d="M3 61L15 62M64 65L83 63M85 57L98 56" />
+    </g>,
+    <g>
+      <path d="M51 69Q58 50 49 29M51 69L24 40M53 68L76 40" />
+      <path
+        fill="#729965"
+        d="M51 67Q41 47 29 52Q38 66 51 67M55 66Q70 46 83 53Q74 65 55 66M53 52Q55 36 66 35Q64 46 53 52"
+      />
+      {[
+        [23, 37],
+        [48, 21],
+        [80, 33],
+      ].map(([x, y], i) => (
+        <g key={i} transform={"translate(" + x + " " + y + ")"}>
+          {[0, 72, 144, 216, 288].map((a) => (
+            <ellipse
+              key={a}
+              fill={["#f5bd52", "#ed8c72", "#fff9db"][i]}
+              cx="0"
+              cy="-8"
+              rx="6"
+              ry="9"
+              transform={"rotate(" + a + ")"}
+            />
+          ))}
+          <circle r="5" fill="#d59539" />
+        </g>
+      ))}
+    </g>,
+    <g>
+      <path
+        d="M9 56C53 84 16 35 69 59T83 39"
+        stroke="#ce805b"
+        strokeWidth="3"
+      />
+      <g transform="rotate(34 53 40)">
+        <rect x="43" y="8" width="17" height="49" fill="#f7c766" />
+        <path d="M43 57L52 73L60 57Z" fill="#f8e5c7" />
+        <path d="M49 68L52 73L55 68Z" fill="#344347" />
+        <path d="M43 19H60V10Q54 5 43 10Z" fill="#e58977" />
+        <path d="M43 22H60M49 26V54" />
+      </g>
+      <path d="M16 21H30M23 14V28M77 22H87M82 17V27" stroke="#be8245" />
+    </g>,
+  ];
   return (
     <svg
-      {...props}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
+      className="mini"
+      aria-hidden="true"
+      viewBox="0 0 105 80"
+      strokeWidth="1.9"
       strokeLinecap="round"
       strokeLinejoin="round"
+      stroke="#394e40"
+      fill="none"
     >
-      <circle cx="12" cy="12" r="10" />
-      <path d="M12 16v-4" />
-      <path d="M12 8h.01" />
+      {drawings[index]}
     </svg>
+  );
+}
+export default function WelcomePage({
+  start,
+}: {
+  start: (theme: number, upload?: boolean) => void;
+}) {
+  return (
+    <>
+      <section className="hero">
+        <div className="intro">
+          <div className="eyebrow">
+            <span /> 绘画探索手记
+          </div>
+          <h1>
+            画一幅画，
+            <br />
+            <em>
+              和自己聊聊天
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 360 24"
+                preserveAspectRatio="none"
+              >
+                <path
+                  d="M4 17Q153 -3 354 11Q223 7 32 21"
+                  fill="none"
+                  stroke="#ecb55d"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </em>
+            。
+          </h1>
+          <p>
+            画下此刻的风景，标记打动你的细节，
+            <br className="desktop" />
+            用自己的话写一页心情手记。
+          </p>
+          <div className="row heroButtons">
+            <button className="primary" onClick={() => start(0)}>
+              开始画画 <ArrowRight />
+            </button>
+            <button className="secondary" onClick={() => start(0, true)}>
+              <Upload />
+              上传画作
+            </button>
+          </div>
+          <small>
+            <ShieldCheck /> 默认本机处理 · 无需登录
+          </small>
+        </div>
+        <figure className="heroPaper">
+          <img
+            src={hero}
+            width="1152"
+            height="768"
+            alt="彩铅示例画，黄衣人沿小路走向树旁的红顶房子"
+          />
+          <figcaption>
+            <span>01 / 房树人</span>
+            <span>示例画作</span>
+          </figcaption>
+        </figure>
+      </section>
+      <section className="topics">
+        <div className="row spread">
+          <h2>
+            <Leaf />
+            今天想画什么？
+          </h2>
+          <small>选择一个主题开始</small>
+        </div>
+        <div className="themeGrid">
+          {themes.map((t, i) => (
+            <button
+              className={"topic t" + i}
+              key={t.name}
+              onClick={() => start(i)}
+            >
+              <div className="row spread">
+                <Miniature index={i} />
+                <ArrowUpRight />
+              </div>
+              <h3>{t.name}</h3>
+              <span>{t.hint}</span>
+              <small>
+                <Clock3 />
+                {t.time}
+              </small>
+            </button>
+          ))}
+        </div>
+      </section>
+    </>
   );
 }

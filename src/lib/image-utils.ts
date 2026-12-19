@@ -1,103 +1,187 @@
-// Image Complexity Analysis Utility
+export type Point = { x: number; y: number };
+export type Observation = {
+  focus: string;
+  colors: string[];
+  regions: Point[];
+};
 
-/**
- * Detects the complexity of an image based on edge detection and non-white pixel ratio.
- * Used to filter out blank or too simple drawings.
- * 
- * @param imageData Base64 string or URL of the image
- * @returns Promise<{ score: number, details: any, isValid: boolean }>
- */
-export async function analyzeImageComplexity(imageData: string): Promise<{ score: number; isValid: boolean }> {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        resolve({ score: 0, isValid: false });
-        return;
-      }
+const names = ["红", "橙", "黄", "绿", "青", "蓝", "紫", "粉"];
+function hue(r: number, g: number, b: number) {
+  const max = Math.max(r, g, b),
+    min = Math.min(r, g, b),
+    diff = max - min;
+  if (diff < 38 || max < 65 || diff / max < 0.22) return "灰黑";
+  const h =
+    (360 +
+      60 *
+        (max === r
+          ? (g - b) / diff
+          : max === g
+            ? 2 + (b - r) / diff
+            : 4 + (r - g) / diff)) %
+    360;
+  const index = [18, 42, 72, 158, 196, 255, 304, 345].findIndex(
+    (limit) => h < limit,
+  );
+  return names[Math.max(0, index)];
+}
 
-      // Resize for performance (e.g., 300x300 is enough for complexity check)
-      const maxSize = 300;
-      let width = img.width;
-      let height = img.height;
-      if (width > height) {
-        if (width > maxSize) {
-          height *= maxSize / width;
-          width = maxSize;
-        }
-      } else {
-        if (height > maxSize) {
-          width *= maxSize / height;
-          height = maxSize;
-        }
-      }
+// Measure contrasts in a white-composited thumbnail. These numbers do not score a person.
+export function measure(
+  pixels: Uint8ClampedArray,
+  width: number,
+  height: number,
+): Observation {
+  const grid = new Float64Array(9);
+  const colors = new Map<string, number>();
+  const luma = new Float32Array(width * height);
+  let low = 255,
+    high = 0,
+    edges = 0;
+  let left = width,
+    right = 0,
+    top = height,
+    bottom = 0;
+  for (let i = 0; i < luma.length; i++) {
+    const offset = 4 * i;
+    const a = pixels[offset + 3] / 255;
+    const composite = (v: number) => 255 - (255 - v) * a;
+    const r = composite(pixels[offset]),
+      g = composite(pixels[offset + 1]),
+      b = composite(pixels[offset + 2]);
+    const light = (r * 3 + g * 6 + b) / 10;
+    luma[i] = light;
+    low = Math.min(low, light);
+    high = Math.max(high, light);
+    const x = i % width,
+      y = Math.floor(i / width);
+    const jump = Math.max(
+      x ? Math.abs(light - luma[i - 1]) : 0,
+      y ? Math.abs(light - luma[i - width]) : 0,
+    );
+    if (jump >= 9) {
+      grid[Math.floor((x * 3) / width) + 3 * Math.floor((y * 3) / height)] +=
+        Math.min(80, jump);
+      edges++;
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y);
+    }
+    if (light < 238) {
+      const name = hue(r, g, b);
+      colors.set(name, (colors.get(name) ?? 0) + 1);
+    }
+  }
+  if (
+    high - low < 26 ||
+    edges < Math.max(30, width * height * 0.0018) ||
+    right - left < width * 0.045 ||
+    bottom - top < height * 0.045
+  ) {
+    throw new Error("暂时看不清画面细节。请补充几笔，或在光线均匀处重新拍摄。");
+  }
+  const sorted = Array.from(grid, (weight, index) => ({ weight, index })).sort(
+    (a, b) => b.weight - a.weight,
+  );
+  const focus = [
+    "左上方",
+    "上方",
+    "右上方",
+    "左侧",
+    "中央",
+    "右侧",
+    "左下方",
+    "下方",
+    "右下方",
+  ][sorted[0].index];
+  // Suggest grid centres only. Users decide whether any point has meaning.
+  const regions = sorted
+    .filter((cell) => cell.weight >= sorted[0].weight * 0.28)
+    .slice(0, 3)
+    .map(({ index }) => ({
+      x: ((index % 3) + 0.5) / 3,
+      y: (Math.floor(index / 3) + 0.5) / 3,
+    }));
+  return {
+    focus,
+    regions,
+    colors: Array.from(colors)
+      .filter(([, n]) => n >= width * height * 0.0005)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4)
+      .map(([name]) => name),
+  };
+}
 
-      canvas.width = width;
-      canvas.height = height;
-      ctx.drawImage(img, 0, 0, width, height);
-
-      const imageDataObj = ctx.getImageData(0, 0, width, height);
-      const data = imageDataObj.data;
-      
-      let nonWhitePixels = 0;
-      let edgePixels = 0;
-      const totalPixels = width * height;
-      
-      // 1. Count non-white pixels (assuming white background)
-      // Threshold for "white": R,G,B > 240
-      for (let i = 0; i < data.length; i += 4) {
-        const r = data[i];
-        const g = data[i + 1];
-        const b = data[i + 2];
-        
-        // Simple luminance or threshold check
-        // If pixel is NOT white (or very light grey)
-        if (r < 240 || g < 240 || b < 240) {
-          nonWhitePixels++;
-        }
-      }
-
-      // 2. Simple Edge Detection (Sobel-like or just neighbor diff) can be added if needed
-      // But for "amount of content", pixel coverage is a good first proxy.
-      // However, a single filled circle has high coverage but low complexity. 
-      // A drawing usually has thin lines, so coverage might be low (~1-5%).
-      
-      const coverageRatio = nonWhitePixels / totalPixels;
-      
-      // Scoring Logic
-      // For line drawings:
-      // - Blank: < 0.05% coverage (noise)
-      // - Very Simple (e.g. a dot or single line): 0.1% - 0.5%
-      // - Standard Drawing: > 1% usually
-      
-      // Let's normalize score 0-100 based on a reasonable range [0.5%, 10%]
-      // 0.005 -> 0, 0.05 -> 100
-      let score = 0;
-      const minThreshold = 0.005; // 0.5% coverage
-      const maxThreshold = 0.05;  // 5% coverage (drawings usually aren't solid blocks)
-
-      if (coverageRatio < 0.001) {
-         score = 0; // Effectively blank
-      } else {
-         score = Math.min(100, Math.max(0, ((coverageRatio - minThreshold) / (maxThreshold - minThreshold)) * 100));
-         // Boost score for valid drawings that might be thin lines
-         if (coverageRatio > 0.002) score += 20; 
-         if (coverageRatio > 0.005) score += 30;
-      }
-      
-      // Final capped score
-      score = Math.min(100, score);
-
-      // Validation Threshold
-      // We want to reject blank or extremely sparse images
-      const isValid = coverageRatio > 0.002; // At least 0.2% non-white pixels
-
-      resolve({ score, isValid });
-    };
-    
-    img.onerror = () => resolve({ score: 0, isValid: false });
-    img.src = imageData;
+export const limit = 10 * 1024 * 1024;
+export async function decode(file: File) {
+  if (file.size > limit) throw new Error("图片超过 10 MB，请先缩小后再试。");
+  const bytes = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+  const png = [137, 80, 78, 71, 13, 10, 26, 10].every((v, i) => bytes[i] === v);
+  if (!png && !(bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255))
+    throw new Error("请选择 JPG 或 PNG 图片。");
+  const bitmap = await createImageBitmap(file, {
+    imageOrientation: "from-image",
+  }).catch(() => {
+    throw new Error("图片无法打开，请换一张完整的 JPG 或 PNG。");
   });
+  try {
+    if (
+      bitmap.width * bitmap.height > 50_000_000 ||
+      Math.min(bitmap.width, bitmap.height) < 48 ||
+      Math.max(bitmap.width, bitmap.height) >
+        6 * Math.min(bitmap.width, bitmap.height)
+    )
+      throw new Error(
+        "请使用 5000 万像素以内、短边至少 48 像素、长宽比不超过 6:1 的图片。",
+      );
+    return normalize(bitmap);
+  } finally {
+    bitmap.close();
+  }
+}
+
+export function normalize(
+  source: ImageBitmap | HTMLCanvasElement,
+  rotate = false,
+) {
+  const { width, height } = source;
+  const scale = Math.min(1, 1600 / Math.max(width, height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round((rotate ? height : width) * scale);
+  canvas.height = Math.round((rotate ? width : height) * scale);
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (rotate) {
+    ctx.translate(canvas.width, 0);
+    ctx.rotate(Math.PI / 2);
+  }
+  ctx.drawImage(
+    source,
+    0,
+    0,
+    rotate ? canvas.height : canvas.width,
+    rotate ? canvas.width : canvas.height,
+  );
+  return canvas;
+}
+
+export function inspect(canvas: HTMLCanvasElement) {
+  const sample = document.createElement("canvas");
+  const ratio = Math.min(1, 400 / Math.max(canvas.width, canvas.height));
+  sample.width = Math.round(canvas.width * ratio);
+  sample.height = Math.round(canvas.height * ratio);
+  const ctx = sample.getContext("2d")!;
+  ctx.drawImage(canvas, 0, 0, sample.width, sample.height);
+  const stats = measure(
+    ctx.getImageData(0, 0, sample.width, sample.height).data,
+    sample.width,
+    sample.height,
+  );
+  const image = canvas.toDataURL("image/jpeg", 0.92);
+  if (!image.startsWith("data:image/jpeg;base64,"))
+    throw new Error("无法处理这幅画，请缩小后重试。");
+  return { image, stats };
 }
