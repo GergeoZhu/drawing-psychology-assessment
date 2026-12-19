@@ -834,6 +834,9 @@ label {
   font-weight: 600;
 }
 input:not([type]),
+input[type="password"],
+input[type="number"],
+input[type="search"],
 textarea,
 select {
   margin-top: 8px;
@@ -1455,4 +1458,46 @@ dialog .primary {
   .art img {
     max-height: none;
   }
+}
+.onlineBox h2 {
+  margin-bottom: 0;
+}
+.onlineBox p {
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 12px 0;
+}
+.onlineBox small,
+.onlineBox form {
+  margin-top: 16px;
+}
+.onlineBox .mood {
+  font-size: 13px;
+}
+.consent {
+  padding: 14px 16px;
+  background: var(--wash);
+  border-radius: 14px;
+}
+.consent strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--forest);
+}
+.consent p {
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 8px 0;
+}
+.consent .check {
+  margin: 15px 0 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+.consent input {
+  flex: none;
+}
+.siteFoot a {
+  color: var(--forest);
 }

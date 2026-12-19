@@ -1,3 +1,9 @@
+# Private server data
+/data/
+.env*
+*.sqlite*
+*.key
+
 # Logs
 logs
 *.log

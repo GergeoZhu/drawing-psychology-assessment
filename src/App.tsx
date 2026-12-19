@@ -58,7 +58,7 @@ function Journal() {
       history.pushState({ exploring: true }, "", location.href);
     }
     function warn(e: BeforeUnloadEvent) {
-      if (dirty) {
+      if (dirty || saving) {
         e.preventDefault();
         e.returnValue = true;
       }
@@ -145,6 +145,7 @@ function Journal() {
       )}
       {page === "reflect" && entry && (
         <ReflectPage
+          locked={setSaving}
           entry={entry}
           change={(v) => {
             setEntry(v);

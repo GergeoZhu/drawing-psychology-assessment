@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { BookOpen, Sun, Moon, ShieldCheck, Sprout } from "lucide-react";
 import Dialog from "./Dialog";
-import { service, retention } from "../lib/vision";
+import { online } from "../lib/api";
 
 export default function Layout({
   children,
@@ -84,17 +84,22 @@ export default function Layout({
       </main>
       <footer className="wrapWidth siteFoot noPrint">
         <span>拾画 · DrawingPsych</span>
+        {online && (
+          <a href="/admin" target="_blank" rel="noopener noreferrer">
+            管理后台
+          </a>
+        )}
         <span>仅供自我探索，不作心理测评或医疗诊断。</span>
       </footer>
       {help && (
         <Dialog title="你的画作由你保管" close={() => setHelp(false)}>
           <p>
-            默认在本机读取画面并计算色系和明暗。作品、标记和文字只在当前页面暂存，刷新或结束后会丢弃未保存的内容。
+            默认在本机读取画面并计算色系和明暗。未保存的本机手记在刷新或结束后会丢弃。
           </p>
-          {service && retention && (
+          {online && (
             <p>
-              仅在你单独同意联网识别时，处理后的图片才会发送给「{service}
-              」。保留规则：{retention}。
+              仅在你主动使用一次性申请码并同意后，画面会发送给
+              Kimi，管理员会收到昵称、可选联系方式、主题、画作和识别结果。保存天数以提交页为准。清除本机画册不会删除后台资料。
             </p>
           )}
           <p>

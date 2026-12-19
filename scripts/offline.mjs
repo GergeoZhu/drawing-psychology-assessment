@@ -4,8 +4,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 // Always produce a local-only edition, even when the hosted build has an optional detector.
 const { output } = await build({
   define: {
-    "import.meta.env.VITE_VISION_RECIPIENT": "undefined",
-    "import.meta.env.VITE_VISION_RETENTION": "undefined",
+    "import.meta.env.VITE_LOCAL_ONLY": '"yes"',
   },
   build: { write: false, assetsInlineLimit: Infinity },
 });

@@ -6,6 +6,7 @@ import {
   Leaf,
   ShieldCheck,
 } from "lucide-react";
+import { online } from "../lib/api";
 import hero from "../assets/countryside.webp";
 import { themes } from "../lib/journal";
 
@@ -148,7 +149,10 @@ export default function WelcomePage({
             </button>
           </div>
           <small>
-            <ShieldCheck /> 默认本机处理 · 无需登录
+            <ShieldCheck />{" "}
+            {online
+              ? "先画画或上传，下一步可用申请码进行 Kimi 识图"
+              : "默认本机处理 · 无需登录"}
           </small>
         </div>
         <figure className="heroPaper">

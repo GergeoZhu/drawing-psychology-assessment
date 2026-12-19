@@ -41,6 +41,7 @@ export type Entry = {
   title: string;
   mood: string;
   answers: string[];
+  receipt?: { id: string; points: import("./vision").Suggestion[] };
 };
 export function makeEntry(
   theme: number,

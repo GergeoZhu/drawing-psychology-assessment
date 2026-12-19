@@ -1,3 +1,4 @@
+import { regionName } from "../lib/vision";
 import { useState } from "react";
 import {
   BookHeart,
@@ -41,6 +42,20 @@ export function RecordView({
           <div className="readout">
             <h3>画面观察 · 本机计算</h3>
             <p>{describe(entry.stats)}</p>
+            {entry.receipt && (
+              <div className="onlineBox noPrint">
+                <h3>Kimi 候选物件</h3>
+                <p>
+                  {entry.receipt.points
+                    .map((p) => p.label + "（" + regionName(p) + "）")
+                    .join("、")}
+                </p>
+                <small>
+                  提交回执 {entry.receipt.id.slice(0, 8).toUpperCase()} ·
+                  管理员已收到
+                </small>
+              </div>
+            )}
           </div>
         </div>
         <div>
@@ -149,7 +164,7 @@ export default function ResultPage({
         <small>
           {saved
             ? "已保存在此浏览器的「我的画册」，可随时删除。"
-            : "当前内容仅在本页，刷新后未保存的更改将丢失。"}
+            : "未保存的个人手记会在刷新后丢失。"}
         </small>
         <button className="textButton" disabled={busy} onClick={leave}>
           <ArrowLeft />

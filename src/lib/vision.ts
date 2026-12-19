@@ -30,28 +30,16 @@ export const responseSchema = z
   .object({ points: z.array(detection).max(24) })
   .strict();
 export type Suggestion = z.infer<typeof detection>;
-export const service = import.meta.env.VITE_VISION_RECIPIENT?.trim();
-export const retention = import.meta.env.VITE_VISION_RETENTION?.trim();
-
-// Optional deployment-owned detector. No credentials or provider configuration in the bundle.
-export async function suggest(image: string, signal: AbortSignal) {
-  if (
-    !service ||
-    !retention ||
-    (location.protocol !== "https:" &&
-      !["localhost", "127.0.0.1"].includes(location.hostname))
-  )
-    throw new Error("未配置服务");
-  const response = await fetch("./api/regions", {
-    method: "POST",
-    mode: "same-origin",
-    redirect: "error",
-    cache: "no-store",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ image }),
-    signal,
-  });
-  if (!response.ok) throw new Error("服务暂不可用");
-  const result = responseSchema.parse(await response.json());
-  return result.points.filter((item) => item.confidence >= 0.65).slice(0, 8);
+export function regionName(p: { x: number; y: number }) {
+  return [
+    "左上",
+    "上方",
+    "右上",
+    "左侧",
+    "中央",
+    "右侧",
+    "左下",
+    "下方",
+    "右下",
+  ][Math.min(2, Math.floor(p.x * 3)) + Math.min(2, Math.floor(p.y * 3)) * 3];
 }

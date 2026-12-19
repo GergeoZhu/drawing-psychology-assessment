@@ -1,0 +1,283 @@
+.admin {
+  padding-bottom: 55px;
+}
+.admin nav a,
+.admin .summaryGrid span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+  color: var(--forest);
+  font-weight: 600;
+}
+.admin nav .brand b {
+  font: 500 15px system-ui;
+  letter-spacing: 0.5px;
+  align-self: center;
+  display: block;
+  padding: 0 0 0 12px;
+  border-left: 1px solid var(--line);
+}
+.signin {
+  width: min(452px, 100%);
+  margin: 9vh auto 0;
+  padding: 38px;
+}
+.signin h1 {
+  font-family: var(--serif);
+  font-size: 31px;
+}
+.signin p {
+  font-size: 15px;
+  margin: 12px 0 26px;
+}
+.keyIcon {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--wash);
+  color: var(--forest);
+  display: grid;
+  place-items: center;
+  margin-bottom: 18px;
+}
+.keyIcon svg {
+  width: 25px;
+  height: 25px;
+}
+.admin .stageTitle {
+  padding: 40px 0 24px;
+}
+.admin .stageTitle h1 {
+  font-family: var(--serif);
+  margin-top: 8px;
+}
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+.summaryGrid button {
+  text-align: left;
+  padding: 20px 24px;
+}
+.summaryGrid button:first-child {
+  background: #214f3f;
+  color: #fff;
+}
+.summaryGrid button:first-child span,
+.summaryGrid button:first-child small {
+  color: #e6f4e2;
+}
+.summaryGrid button:hover {
+  box-shadow: 0 5px 18px #1b493817;
+  transform: translateY(-2px);
+}
+.summaryGrid button b {
+  font-size: 30px;
+  display: block;
+  margin: 8px 0 1px;
+  line-height: 1.3;
+}
+.summaryGrid small {
+  font-size: 13px;
+}
+.adminTabs {
+  display: flex;
+  gap: 32px;
+  margin: 27px 0 20px;
+  border-bottom: 1px solid var(--line);
+}
+.adminTabs button {
+  padding: 10px 3px 13px;
+  font-weight: 600;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+}
+.adminTabs button[aria-pressed="true"] {
+  color: var(--forest);
+  border-color: var(--forest);
+}
+.settings {
+  max-width: 720px;
+}
+.settings form,
+.settings .consent,
+.settings .secondary {
+  margin-top: 20px;
+}
+.issue {
+  display: grid;
+  grid-template-columns: 0.75fr 1fr 1.65fr auto;
+  gap: 16px;
+  align-items: end;
+  background: #f1f2e6;
+  margin-bottom: 20px;
+}
+.issue .primary {
+  margin-bottom: 1px;
+}
+.tableSheet h2,
+.filters input[type="search"],
+.filters select {
+  margin: 0;
+}
+.filters input[type="search"],
+.filters select {
+  font-size: 14px;
+}
+.filters input[type="search"] {
+  width: min(70vw, 275px);
+}
+.filters select {
+  width: auto;
+  flex: none;
+}
+.scrollTable {
+  overflow: auto;
+  margin-top: 18px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+  text-align: left;
+}
+th,
+td {
+  border-bottom: 1px solid var(--line);
+  padding: 13px 14px;
+  min-width: 112px;
+  max-width: 230px;
+}
+th {
+  background: var(--wash);
+  font-weight: 600;
+  color: var(--forest);
+}
+td:nth-child(5),
+td:nth-child(4) {
+  white-space: nowrap;
+}
+td:last-child {
+  min-width: 159px;
+}
+td .textButton {
+  padding: 4px;
+  font-size: 14px;
+}
+tr:last-child td {
+  border: none;
+}
+.state {
+  background: #eee;
+  color: #51625b;
+  font-size: 13px;
+  padding: 5px 11px;
+  border-radius: 12px;
+}
+.ready {
+  color: #145f40;
+  background: #e1f0df;
+}
+.pending {
+  color: #804307;
+  background: #fff1cc;
+}
+.disabled {
+  color: #96351f;
+  background: #ffe8de;
+}
+.admin .codeList {
+  font:
+    16px/1.9 Consolas,
+    monospace;
+  min-height: 152px;
+}
+.adminAlert {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: #ffeee7;
+  color: #8c321e;
+  margin: 15px auto;
+  width: fit-content;
+  position: sticky;
+  top: 8px;
+  z-index: 2;
+  box-shadow: 0 2px 6px #162f2410;
+}
+.adminAlert.ok {
+  background: #dfeeda;
+  color: #155436;
+}
+.admin dialog:has(.art) {
+  width: min(620px, 94vw);
+}
+.admin dialog .artWrap {
+  margin: 15px 0;
+}
+.admin dialog .art img {
+  max-height: 38vh;
+}
+@media (max-width: 840px) {
+  .summaryGrid {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .issue {
+    grid-template-columns: 1fr 1fr;
+  }
+  .summaryGrid button {
+    padding: 16px;
+  }
+  .adminTabs {
+    gap: 20px;
+  }
+  .filters {
+    width: 100%;
+  }
+  .filters input[type="search"] {
+    width: 100%;
+    min-width: 0;
+  }
+  .admin nav {
+    gap: 10px;
+  }
+}
+@media (max-width: 520px) {
+  .admin nav .brand b {
+    display: none;
+  }
+  .adminTabs {
+    gap: 18px;
+    font-size: 15px;
+  }
+  .signin {
+    padding: 23px;
+  }
+  .admin .stageTitle {
+    padding-top: 24px;
+  }
+  .issue {
+    gap: 10px;
+  }
+  .issue label {
+    font-size: 13px;
+  }
+  .issue .primary {
+    font-size: 14px;
+    padding: 10px;
+  }
+  .admin .tableSheet {
+    padding: 13px;
+  }
+  .summaryGrid button b {
+    font-size: 25px;
+  }
+  .summaryGrid span {
+    font-size: 14px;
+  }
+}

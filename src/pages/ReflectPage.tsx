@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   ArrowRight,
   ArrowLeft,
@@ -16,49 +16,29 @@ import {
   type Entry,
   type Mark,
 } from "../lib/journal";
-import { service, retention, suggest, type Suggestion } from "../lib/vision";
+import { regionName } from "../lib/vision";
+import { online } from "../lib/api";
+import Submission from "../components/Submission";
 import Artwork from "../components/Artwork";
 
-const positions = [
-  "左上",
-  "上方",
-  "右上",
-  "左侧",
-  "中央",
-  "右侧",
-  "左下",
-  "下方",
-  "右下",
-];
-const regionName = (m: { x: number; y: number }) =>
-  positions[
-    Math.min(2, Math.floor(m.x * 3)) + Math.min(2, Math.floor(m.y * 3)) * 3
-  ];
 export default function ReflectPage({
   entry,
   change,
   back,
   finish,
+  locked,
 }: {
   entry: Entry;
   change: (v: Entry) => void;
   back: () => void;
   finish: () => void;
+  locked: (v: boolean) => void;
 }) {
   const [draft, setDraft] = useState<Mark>();
   const [editing, setEditing] = useState(-1);
-  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
-  const [message, setMessage] = useState("");
   const [focus, setFocus] = useState(false);
   const [busy, setBusy] = useState(false);
-  const request = useRef<AbortController | null>(null);
   const editor = useRef<HTMLDivElement>(null);
-  useEffect(
-    () => () => {
-      request.current?.abort();
-    },
-    [],
-  );
   const topic = themes[entry.theme];
   function edit(v: Mark, index = -1) {
     if (
@@ -89,40 +69,6 @@ export default function ReflectPage({
     change({ ...entry, marks });
     cancel();
   }
-  async function detect() {
-    if (
-      !confirm(
-        "只发送当前处理后的画面给“" +
-          service +
-          "”。保留规则：" +
-          retention +
-          "。可能含有手写信息，请检查后再同意。本次是否发送？",
-      )
-    )
-      return;
-    const controller = new AbortController();
-    request.current = controller;
-    setBusy(true);
-    setMessage("");
-    setSuggestions([]);
-    const timer = setTimeout(() => controller.abort(), 15000);
-    try {
-      const points = await suggest(entry.image, controller.signal);
-      if (!controller.signal.aborted) {
-        setSuggestions(points);
-        setMessage(
-          points.length
-            ? "选择建议并确认后才会加入手记。"
-            : "未识别到明确对象，仍可手动标记。",
-        );
-      }
-    } catch {
-      setMessage("未取得可靠结果，请直接在图上标记。");
-    } finally {
-      clearTimeout(timer);
-      setBusy(false);
-    }
-  }
   return (
     <section className="stage">
       <div className="stageTitle">
@@ -132,7 +78,7 @@ export default function ReflectPage({
         </div>
       </div>
       <div className="columns">
-        <div className="sticky">
+        <div className="sticky" inert={busy}>
           <div className="sheet">
             <Artwork
               showFocus={focus}
@@ -170,7 +116,18 @@ export default function ReflectPage({
           </div>
         </div>
         <div className="stack">
-          <div className="sheet">
+          {online && (
+            <Submission
+              entry={entry}
+              locked={(v) => {
+                setBusy(v);
+                locked(v);
+              }}
+              onDone={(receipt) => change({ ...entry, receipt })}
+              choose={(p) => edit({ label: p.label, x: p.x, y: p.y, note: "" })}
+            />
+          )}
+          <div className="sheet" inert={busy}>
             <h2>
               <MapPin />
               我的标记 <small>{entry.marks.length} / 12</small>
@@ -285,35 +242,11 @@ export default function ReflectPage({
                       </button>
                     ))}
                   </div>
-                  {service && retention && (
-                    <div>
-                      <button
-                        className="textButton"
-                        disabled={busy}
-                        onClick={detect}
-                      >
-                        {busy ? "正在识别…" : "可选 · 联网识别画中物件"}
-                      </button>
-                      <p role="status">{message}</p>
-                      <div className="chips">
-                        {suggestions.map((p, i) => (
-                          <button
-                            key={i}
-                            onClick={() =>
-                              edit({ x: p.x, y: p.y, label: p.label, note: "" })
-                            }
-                          >
-                            {p.label}？ · {regionName(p)}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
                 </>
               )
             )}
           </div>
-          <div className="sheet stack">
+          <div className="sheet stack" inert={busy}>
             <h2>此刻的我</h2>
             <div className="chips">
               {["平静", "轻快", "期待", "疲惫", "紧张", "说不清"].map((m) => (
@@ -360,11 +293,11 @@ export default function ReflectPage({
       </div>
       {draft && <p className="error">还有标记未确认。请先确认或取消该标记。</p>}
       <div className="actions">
-        <button className="textButton" onClick={back}>
+        <button className="textButton" disabled={busy} onClick={back}>
           <ArrowLeft />
           返回
         </button>
-        <button className="primary" onClick={finish} disabled={!!draft}>
+        <button className="primary" onClick={finish} disabled={!!draft || busy}>
           查看手记
           <ArrowRight />
         </button>
